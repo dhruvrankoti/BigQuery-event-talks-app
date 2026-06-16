@@ -8,6 +8,7 @@ document.addEventListener('DOMContentLoaded', () => {
     let activeTone = 'standard';
 
     // Cache elements
+    const themeToggle = document.getElementById('theme-toggle-chk');
     const btnExportCSV = document.getElementById('btn-export-csv');
     const btnRefresh = document.getElementById('btn-refresh');
     const iconRefresh = document.getElementById('icon-refresh');
@@ -51,8 +52,20 @@ document.addEventListener('DOMContentLoaded', () => {
     init();
 
     function init() {
+        initializeTheme();
         fetchReleaseNotes();
         setupEventListeners();
+    }
+
+    function initializeTheme() {
+        const currentTheme = localStorage.getItem('theme');
+        if (currentTheme === 'light') {
+            document.documentElement.classList.add('light-theme');
+            if (themeToggle) themeToggle.checked = true;
+        } else {
+            document.documentElement.classList.remove('light-theme');
+            if (themeToggle) themeToggle.checked = false;
+        }
     }
 
     // ==========================================
@@ -137,6 +150,21 @@ document.addEventListener('DOMContentLoaded', () => {
         btnExportCSV.addEventListener('click', () => {
             exportToCSV();
         });
+
+        // Theme Toggle Switch
+        if (themeToggle) {
+            themeToggle.addEventListener('change', () => {
+                if (themeToggle.checked) {
+                    document.documentElement.classList.add('light-theme');
+                    localStorage.setItem('theme', 'light');
+                    showToast('☀️ Swapped to Light Mode!');
+                } else {
+                    document.documentElement.classList.remove('light-theme');
+                    localStorage.setItem('theme', 'dark');
+                    showToast('🌙 Swapped to Dark Mode!');
+                }
+            });
+        }
 
         // Search Input
         searchInput.addEventListener('input', (e) => {

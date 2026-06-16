@@ -57,6 +57,38 @@
     --transition-normal: 0.25s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
+:root.light-theme {
+    --bg-deep: #f8fafc;
+    --bg-surface: rgba(255, 255, 255, 0.7);
+    --bg-surface-solid: #ffffff;
+    --bg-card: rgba(255, 255, 255, 0.5);
+    --bg-card-hover: rgba(241, 245, 249, 0.85);
+    --bg-input: #ffffff;
+    --border-subtle: rgba(148, 163, 184, 0.15);
+    --border-hover: rgba(148, 163, 184, 0.28);
+    --border-active: rgba(59, 130, 246, 0.5);
+    
+    --text-primary: #0f172a;
+    --text-secondary: #475569;
+    --text-muted: #64748b;
+    --text-link: #2563eb;
+
+    --shadow-sm: 0 4px 12px rgba(15, 23, 42, 0.05);
+    --shadow-md: 0 10px 30px rgba(15, 23, 42, 0.08);
+    --shadow-lg: 0 20px 50px rgba(15, 23, 42, 0.12);
+}
+
+.light-theme .radial-bg {
+    background: radial-gradient(circle at 50% -20%, rgba(59, 130, 246, 0.07) 0%, rgba(248, 250, 252, 0) 60%),
+                radial-gradient(circle at 10% 80%, rgba(6, 182, 212, 0.03) 0%, rgba(248, 250, 252, 0) 40%);
+}
+
+.light-theme .app-title {
+    background: linear-gradient(to right, #0f172a, #334155);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
 /* ==========================================
    RESET & GLOBAL STYLES
    ========================================== */
@@ -970,7 +1002,7 @@ body {
     position: fixed;
     bottom: 2rem;
     right: 2rem;
-    background: #1e293b;
+    background: var(--bg-surface-solid);
     border: 1px solid rgba(16, 185, 129, 0.3);
     box-shadow: var(--shadow-lg);
     border-radius: var(--radius-md);
@@ -984,7 +1016,6 @@ body {
     pointer-events: none;
     transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.3s ease;
 }
-
 .toast-notification.show {
     transform: translateY(0);
     opacity: 1;
@@ -999,7 +1030,98 @@ body {
 .toast-message {
     font-size: 0.85rem;
     font-weight: 500;
-    color: #e2e8f0;
+    color: var(--text-primary);
+}
+
+/* ==========================================
+   THEME TOGGLE SWITCH
+   ========================================== */
+.theme-switch-wrapper {
+    display: flex;
+    align-items: center;
+    margin-right: 0.25rem;
+}
+
+.theme-switch {
+    position: relative;
+    display: inline-block;
+    width: 50px;
+    height: 26px;
+    cursor: pointer;
+}
+
+.theme-switch input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+}
+
+.theme-switch .slider {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgba(255, 255, 255, 0.05);
+    border: 1px solid var(--border-subtle);
+    transition: var(--transition-normal);
+    border-radius: 26px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 6px;
+}
+
+.theme-switch .slider::before {
+    position: absolute;
+    content: "";
+    height: 18px;
+    width: 18px;
+    left: 3px;
+    bottom: 3px;
+    background-color: #f8fafc;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.25);
+    transition: var(--transition-normal);
+    border-radius: 50%;
+    z-index: 2;
+}
+
+.light-theme .theme-switch .slider::before {
+    background-color: #ffffff;
+    box-shadow: 0 2px 5px rgba(15, 23, 42, 0.15);
+}
+
+.theme-switch input:checked + .slider {
+    background-color: rgba(15, 23, 42, 0.05);
+}
+
+.theme-switch input:checked + .slider::before {
+    transform: translateX(24px);
+}
+
+.theme-switch .slider i {
+    width: 12px;
+    height: 12px;
+    z-index: 1;
+    transition: var(--transition-fast);
+}
+
+.theme-switch .slider .icon-sun {
+    color: #f59e0b;
+    opacity: 0.3;
+}
+
+.theme-switch .slider .icon-moon {
+    color: #8b5cf6;
+    opacity: 1;
+}
+
+.theme-switch input:checked + .slider .icon-sun {
+    opacity: 1;
+}
+
+.theme-switch input:checked + .slider .icon-moon {
+    opacity: 0.3;
 }
 
 /* ==========================================
