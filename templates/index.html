@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="A premium, interactive dashboard for Google Cloud BigQuery Release Notes, featuring real-time filters, category breakdown, search highlighting, and Twitter sharing integration.">
+    <title>BigQuery Release Notes Dashboard</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="radial-bg"></div>
+    
+    <div class="app-container">
+        <!-- Header Section -->
+        <header class="app-header">
+            <div class="header-content">
+                <div class="logo-area">
+                    <div class="logo-icon">
+                        <i data-lucide="database" class="icon-db"></i>
+                        <span class="logo-badge">BQ</span>
+                    </div>
+                    <div>
+                        <h1 class="app-title">BigQuery Release Notes</h1>
+                        <p class="app-subtitle">Track the latest updates, features, and fixes in Google BigQuery</p>
+                    </div>
+                </div>
+                
+                <div class="header-actions">
+                    <button id="btn-refresh" class="btn btn-primary" title="Refresh Release Notes">
+                        <i data-lucide="refresh-cw" id="icon-refresh"></i>
+                        <span>Refresh Notes</span>
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Statistics Banner -->
+            <div class="stats-banner" id="stats-banner">
+                <div class="stat-card" data-category="All">
+                    <span class="stat-value" id="stat-total">-</span>
+                    <span class="stat-label">Total Updates</span>
+                </div>
+                <div class="stat-card" data-category="Feature">
+                    <span class="stat-value" id="stat-feature">-</span>
+                    <span class="stat-label"><span class="indicator indicator-feature"></span>Features</span>
+                </div>
+                <div class="stat-card" data-category="Change">
+                    <span class="stat-value" id="stat-change">-</span>
+                    <span class="stat-label"><span class="indicator indicator-change"></span>Changes</span>
+                </div>
+                <div class="stat-card" data-category="Fixed">
+                    <span class="stat-value" id="stat-fixed">-</span>
+                    <span class="stat-label"><span class="indicator indicator-fixed"></span>Fixed</span>
+                </div>
+                <div class="stat-card" data-category="Issue">
+                    <span class="stat-value" id="stat-issue">-</span>
+                    <span class="stat-label"><span class="indicator indicator-issue"></span>Issues</span>
+                </div>
+                <div class="stat-card" data-category="Deprecated">
+                    <span class="stat-value" id="stat-deprecated">-</span>
+                    <span class="stat-label"><span class="indicator indicator-deprecated"></span>Deprecated</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Filters & Search Toolbar -->
+        <div class="toolbar-panel">
+            <div class="search-box">
+                <i data-lucide="search" class="search-icon"></i>
+                <input type="text" id="search-input" placeholder="Search release notes by keywords (e.g. Gemini, partition, billing)..." aria-label="Search release notes">
+                <button id="btn-clear-search" class="btn-clear" style="display: none;" title="Clear search">
+                    <i data-lucide="x"></i>
+                </button>
+            </div>
+            
+            <div class="filters-row">
+                <div class="filter-group">
+                    <span class="filter-label">Filter by Type:</span>
+                    <div class="filter-pills" id="category-filters">
+                        <button class="pill active" data-filter="all">All</button>
+                        <button class="pill" data-filter="Feature">Features</button>
+                        <button class="pill" data-filter="Change">Changes</button>
+                        <button class="pill" data-filter="Fixed">Fixes</button>
+                        <button class="pill" data-filter="Issue">Issues</button>
+                        <button class="pill" data-filter="Deprecated">Deprecated</button>
+                    </div>
+                </div>
+                
+                <div class="sort-group">
+                    <span class="filter-label">Sort:</span>
+                    <button id="btn-sort" class="pill sort-pill" data-order="desc">
+                        <i data-lucide="sort-desc" id="icon-sort"></i>
+                        <span id="text-sort">Newest First</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Content Feed -->
+        <main class="content-area">
+            <!-- Loading Skeleton (Shown during fetch) -->
+            <div id="loading-container" class="loading-feed" style="display: none;">
+                <div class="skeleton-card"></div>
+                <div class="skeleton-card"></div>
+                <div class="skeleton-card"></div>
+            </div>
+
+            <!-- Empty State (Shown when no results match filter/search) -->
+            <div id="empty-state" class="empty-state" style="display: none;">
+                <div class="empty-icon">
+                    <i data-lucide="alert-circle"></i>
+                </div>
+                <h3 class="empty-title">No release notes found</h3>
+                <p class="empty-subtitle">We couldn't find any updates matching your search or selected filter. Try clearing filters or refining your search term.</p>
+                <button id="btn-reset-filters" class="btn btn-secondary">Reset All Filters</button>
+            </div>
+
+            <!-- Real-time Release Notes Feed -->
+            <div id="notes-feed" class="notes-feed">
+                <!-- Javascript will inject grouped or single note cards here -->
+            </div>
+        </main>
+    </div>
+
+    <!-- Twitter Composer Modal -->
+    <div id="tweet-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+        <div class="modal-card">
+            <div class="modal-header">
+                <div class="modal-title-group">
+                    <i data-lucide="twitter" class="icon-twitter-brand"></i>
+                    <h2 id="modal-title" class="modal-title">Compose Update Tweet</h2>
+                </div>
+                <button id="btn-close-modal" class="btn-icon-close" aria-label="Close dialog">
+                    <i data-lucide="x"></i>
+                </button>
+            </div>
+            
+            <div class="modal-body">
+                <!-- Tone Selector Options -->
+                <div class="tone-selector-group">
+                    <label class="form-label">Select Tweet Style:</label>
+                    <div class="tone-pills" id="tone-selector">
+                        <button class="tone-pill active" data-tone="standard">Standard</button>
+                        <button class="tone-pill" data-tone="excited">Exciting 🚀</button>
+                        <button class="tone-pill" data-tone="technical">Technical 💻</button>
+                        <button class="tone-pill" data-tone="short">Short ⚡</button>
+                    </div>
+                </div>
+
+                <!-- Text Area for Tweet Editing -->
+                <div class="tweet-composer-box">
+                    <div class="user-avatar-sim">
+                        <i data-lucide="user"></i>
+                    </div>
+                    <div class="composer-main">
+                        <textarea id="tweet-textarea" rows="5" placeholder="What's happening?" aria-label="Tweet text"></textarea>
+                        <div class="composer-footer">
+                            <span class="character-counter" id="char-counter">0 / 280</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Preview Card of Selected Update -->
+                <div class="update-preview-box">
+                    <div class="preview-badge-row">
+                        <span id="preview-badge" class="badge">Feature</span>
+                        <span id="preview-date" class="preview-date">June 15, 2026</span>
+                    </div>
+                    <p id="preview-text" class="preview-text">Use Gemini Cloud Assist to analyze your SQL queries...</p>
+                </div>
+            </div>
+
+            <div class="modal-footer">
+                <button id="btn-cancel-tweet" class="btn btn-secondary">Cancel</button>
+                <button id="btn-post-tweet" class="btn btn-twitter">
+                    <i data-lucide="send"></i>
+                    <span>Open Tweet Draft</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification Toast -->
+    <div id="toast" class="toast-notification">
+        <i data-lucide="check-circle" class="toast-icon"></i>
+        <span id="toast-message" class="toast-message">Link copied to clipboard!</span>
+    </div>
+
+    <!-- Custom JS -->
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
