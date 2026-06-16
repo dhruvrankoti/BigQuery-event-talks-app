@@ -627,7 +627,7 @@ body {
 
 /* Card Body Content Styling */
 .card-body {
-    color: #e2e8f0;
+    color: var(--text-primary);
     font-size: 0.95rem;
     line-height: 1.6;
 }
@@ -646,8 +646,8 @@ body {
     transition: var(--transition-fast);
 }
 .card-body a:hover {
-    color: white;
-    border-bottom-color: white;
+    color: var(--text-primary);
+    border-bottom-color: var(--text-primary);
 }
 
 .card-body strong {
@@ -666,12 +666,11 @@ body {
 
 /* Search Term Highlight */
 .highlight {
-    background: rgba(245, 158, 11, 0.25);
-    color: #fef08a;
+    background: #fde047;
+    color: #0f172a;
     padding: 0.1rem 0.25rem;
     border-radius: 4px;
-    font-weight: inherit;
-    border-bottom: 1px solid rgba(245, 158, 11, 0.5);
+    font-weight: 500;
 }
 
 /* Card Actions Section */
