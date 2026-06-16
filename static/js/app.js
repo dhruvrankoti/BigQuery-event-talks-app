@@ -8,6 +8,7 @@ document.addEventListener('DOMContentLoaded', () => {
     let activeTone = 'standard';
 
     // Cache elements
+    const btnExportCSV = document.getElementById('btn-export-csv');
     const btnRefresh = document.getElementById('btn-refresh');
     const iconRefresh = document.getElementById('icon-refresh');
     const searchInput = document.getElementById('search-input');
@@ -130,6 +131,11 @@ document.addEventListener('DOMContentLoaded', () => {
         // Refresh Button
         btnRefresh.addEventListener('click', () => {
             fetchReleaseNotes(true);
+        });
+
+        // Export CSV Button
+        btnExportCSV.addEventListener('click', () => {
+            exportToCSV();
         });
 
         // Search Input
@@ -389,6 +395,10 @@ document.addEventListener('DOMContentLoaded', () => {
                         <i data-lucide="link" style="width: 14px; height: 14px;"></i>
                         <span>Copy Link</span>
                     </button>
+                    <button class="btn-card-action btn-card-action-copy-text" data-id="${update.id}" title="Copy Release Note Text">
+                        <i data-lucide="copy" style="width: 14px; height: 14px;"></i>
+                        <span>Copy Text</span>
+                    </button>
                     <button class="btn-card-action btn-card-action-tweet" data-id="${update.id}" title="Compose Tweet about this update">
                         <i data-lucide="twitter" style="width: 14px; height: 14px;"></i>
                         <span>Tweet Update</span>
@@ -468,7 +478,18 @@ document.addEventListener('DOMContentLoaded', () => {
         document.querySelectorAll('.btn-card-action-copy').forEach(button => {
             button.addEventListener('click', (e) => {
                 const link = button.dataset.link;
-                copyToClipboard(link);
+                copyToClipboard(link, '📋 Link copied to clipboard!');
+            });
+        });
+
+        // Copy Text
+        document.querySelectorAll('.btn-card-action-copy-text').forEach(button => {
+            button.addEventListener('click', (e) => {
+                const id = button.dataset.id;
+                const update = releaseUpdates.find(up => up.id === id);
+                if (update) {
+                    copyToClipboard(update.text_content, '📋 Content copied to clipboard!');
+                }
             });
         });
 
@@ -484,9 +505,9 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    function copyToClipboard(text) {
+    function copyToClipboard(text, successMessage = '📋 Copied to clipboard!') {
         navigator.clipboard.writeText(text).then(() => {
-            showToast('📋 Link copied to clipboard!');
+            showToast(successMessage);
         }).catch(err => {
             console.error('Failed to copy text: ', err);
             // Fallback for older browsers
@@ -498,7 +519,7 @@ document.addEventListener('DOMContentLoaded', () => {
             textArea.select();
             try {
                 document.execCommand('copy');
-                showToast('📋 Link copied to clipboard!');
+                showToast(successMessage);
             } catch (err) {
                 showToast('⚠️ Copy failed, please copy manually.');
             }
@@ -647,5 +668,63 @@ document.addEventListener('DOMContentLoaded', () => {
         } else if (totalXLength > 255) {
             charCounter.classList.add('warning');
         }
+    }
+
+    function exportToCSV() {
+        if (!releaseUpdates.length) {
+            showToast('⚠️ No data to export.', true);
+            return;
+        }
+
+        // We will export the currently filtered list to match what the user sees
+        let filtered = releaseUpdates.filter(update => {
+            const matchesCategory = activeFilter === 'all' || update.category === activeFilter;
+            
+            const matchesSearch = !searchQuery || 
+                update.category.toLowerCase().includes(searchQuery) ||
+                update.date.toLowerCase().includes(searchQuery) ||
+                update.text_content.toLowerCase().includes(searchQuery);
+                
+            return matchesCategory && matchesSearch;
+        });
+
+        if (!filtered.length) {
+            showToast('⚠️ No matching updates to export.', true);
+            return;
+        }
+
+        // Construct CSV
+        const headers = ['Date', 'Category', 'Release Note', 'Link'];
+        const csvRows = [];
+        
+        // Add headers row
+        csvRows.push(headers.map(h => `"${h.replace(/"/g, '""')}"`).join(','));
+        
+        // Add value rows
+        filtered.forEach(row => {
+            const values = [
+                row.date,
+                row.category,
+                row.text_content,
+                row.link
+            ];
+            csvRows.push(values.map(v => `"${(v || '').replace(/"/g, '""')}"`).join(','));
+        });
+
+        const csvContent = csvRows.join('\n');
+        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        
+        const link = document.createElement('a');
+        link.setAttribute('href', url);
+        
+        const filterSuffix = activeFilter !== 'all' ? `_${activeFilter.toLowerCase()}` : '';
+        link.setAttribute('download', `bigquery_release_notes${filterSuffix}.csv`);
+        link.style.visibility = 'hidden';
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        
+        showToast('📊 Exported to CSV successfully!');
     }
 });
